@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { Analytics } from '@vercel/analytics/vue';
 import AppFooter from '@/components/AppFooter.vue'
 import AppHeader from '@/components/AppHeader.vue'
 import ChatWidget from '@/components/ChatWidget.vue'
@@ -6,9 +7,15 @@ import { initTheme } from '@/composables/useTheme'
 
 // Apply the stored/system theme before the first paint of the app tree.
 initTheme()
+
+// Vercel Web Analytics only reports from a deployed origin. In local dev it
+// injects a debug bundle from va.vercel-scripts.com, which fails to connect
+// (and logs an error) when that host is unreachable, so mount it in prod only.
+const enableAnalytics = import.meta.env.PROD
 </script>
 
 <template>
+  <Analytics v-if="enableAnalytics" />
   <UApp>
     <a class="skip-link" href="#main-content">Skip to main content</a>
 
