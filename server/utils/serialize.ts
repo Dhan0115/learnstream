@@ -111,6 +111,7 @@ export function toChatMessageDto(row: {
   conversationId: string
   authorName: string
   fromStaff: boolean
+  fromBot: boolean
   body: string
   createdAt: Date
 }): ChatMessageDto {
@@ -119,6 +120,7 @@ export function toChatMessageDto(row: {
     conversationId: row.conversationId,
     authorName: row.authorName,
     fromStaff: row.fromStaff,
+    fromBot: row.fromBot,
     body: row.body,
     createdAt: row.createdAt.toISOString()
   }

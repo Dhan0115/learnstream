@@ -257,17 +257,22 @@ model Conversation {
 model ChatMessage {
   id             String @id @default(cuid())
   conversationId String
-  authorId       String
+  /// Null for a system line such as the assistant's greeting, which no account wrote.
+  authorId       String?
   /// Snapshotted, like `Comment.authorName`, so the thread keeps its attribution.
   authorName String
   /// Which side of the conversation wrote the line. A boolean rather than a
   /// role string: only two sides exist, and it is never chosen by a visitor.
   fromStaff Boolean
+  /// True for a line written by the LearnStream assistant rather than a person
+  /// (design_spec.md §3.3). Kept separate from `fromStaff` so a bot line is
+  /// never mistaken for a teacher's reply in the inbox or the unread counts.
+  fromBot   Boolean @default(false)
   body      String
   createdAt DateTime @default(now())
 
   conversation Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
-  author       User         @relation(fields: [authorId], references: [id], onDelete: Cascade)
+  author       User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
 
   @@index([conversationId, createdAt])
 }

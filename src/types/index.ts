@@ -78,6 +78,8 @@ export interface ChatMessage {
   authorName: string
   /** True when the line came from a teacher or an admin. */
   fromStaff: boolean
+  /** True when the line came from the LearnStream assistant rather than a person. */
+  fromBot: boolean
   body: string
   /** ISO 8601. */
   createdAt: string
