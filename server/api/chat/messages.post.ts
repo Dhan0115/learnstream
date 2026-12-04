@@ -20,7 +20,8 @@ import { publishChatEvent } from '../../utils/chat'
 
 /** The assistant that greets a learner on their first line (design_spec.md §3.3). */
 const ASSISTANT_NAME = 'LearnStream Assistant'
-const ASSISTANT_GREETING = 'Hi! I’m the LearnStream assistant. How can I assist you today?'
+const assistantGreeting = (name: string) =>
+  `Hi ${name}, thank you for reaching out to us. How can I assist you today?`
 
 export default defineEventHandler(async (event: H3Event) => {
   const user = await requireUser(event)
@@ -95,7 +96,7 @@ export default defineEventHandler(async (event: H3Event) => {
         authorName: ASSISTANT_NAME,
         fromStaff: false,
         fromBot: true,
-        body: ASSISTANT_GREETING
+        body: assistantGreeting(user.name)
       }
     })
 
