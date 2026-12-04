@@ -18,7 +18,9 @@ export default defineEventHandler(async (event: H3Event) => {
     orderBy: { lastMessageAt: 'desc' },
     include: {
       user: { select: { id: true, name: true } },
-      messages: { orderBy: { createdAt: 'desc' }, take: 1 }
+      // The assistant's greeting is not something staff need to answer, so the
+      // preview shows the latest line a person actually wrote.
+      messages: { where: { fromBot: false }, orderBy: { createdAt: 'desc' }, take: 1 }
     }
   })
 
@@ -31,6 +33,7 @@ export default defineEventHandler(async (event: H3Event) => {
         where: {
           conversationId: row.id,
           fromStaff: false,
+          fromBot: false,
           ...(row.staffReadAt ? { createdAt: { gt: row.staffReadAt } } : {})
         }
       })

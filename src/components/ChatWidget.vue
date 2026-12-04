@@ -119,7 +119,7 @@ onUnmounted(() => {
             v-for="message in messages"
             :key="message.id"
             class="chat-widget__item"
-            :class="{ 'chat-widget__item--own': !message.fromStaff }"
+            :class="{ 'chat-widget__item--own': !message.fromStaff && !message.fromBot }"
           >
             <p class="chat-widget__meta">
               <span class="chat-widget__author">{{ message.authorName }}</span>

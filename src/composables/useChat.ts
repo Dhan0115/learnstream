@@ -51,7 +51,11 @@ let threadLoaded = false
 
 function addMessage(message: ChatMessage): void {
   if (messages.value.some(existing => existing.id === message.id)) return
-  messages.value = [...messages.value, message]
+  // Kept in the order the server stored it: the assistant's greeting can be
+  // pushed before the learner's own request has answered.
+  messages.value = [...messages.value, message].sort(
+    (a, b) => Date.parse(a.createdAt) - Date.parse(b.createdAt)
+  )
 }
 
 /** Staff only: keep the list preview and its ordering in step with a new line. */
@@ -76,6 +80,10 @@ function applyEvent(event: ChatEvent): void {
   if (event.type !== 'message') return
 
   const incoming = event.message
+
+  // The assistant only greets learners: staff neither see its line nor gain an
+  // unread badge from it, so their inbox stays a list of things to answer.
+  if (incoming.fromBot && isStaff.value) return
 
   if (isStaff.value) {
     // A first line from a student the inbox has never seen: pull the list again

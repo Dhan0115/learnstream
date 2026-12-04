@@ -425,7 +425,7 @@ password) — sign-up deliberately never offers that role, so this is the only w
 | `Caption` | `id, videoId, position, start, end, text` | timed cues, ordered by `position`, never by timestamp |
 | `Chapter` | `id, videoId, position, startSec, title` | named sections of a longer lesson |
 | `Conversation` | `id, userId (unique), createdAt, updatedAt, lastMessageAt, studentReadAt?, staffReadAt?` | one support thread per account, so a learner never picks which one to open; `lastMessageAt` orders the staff inbox without joining messages, and the two read markers are what an unread count is computed from |
-| `ChatMessage` | `id, conversationId, authorId, authorName, fromStaff, body, createdAt` | one line of a support conversation; `authorName` is snapshotted like a comment's, and `fromStaff` is the side the line came from, which is what makes "unread for me" answerable |
+| `ChatMessage` | `id, conversationId, authorId?, authorName, fromStaff, fromBot, body, createdAt` | one line of a support conversation; `authorName` is snapshotted like a comment's, `fromStaff` is the side the line came from which is what makes "unread for me" answerable, and `fromBot` marks the assistant's greeting — a system line written by nobody, so it never counts as staff or learner activity |
 
 Nothing in the browser is authoritative any more. `localStorage` keeps the theme preference and
 nothing else; identity travels as the session cookie, and every list, count and reaction is read

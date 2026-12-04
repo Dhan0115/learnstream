@@ -13,7 +13,16 @@ import { publishChatEvent } from '../../utils/chat'
  * message so an account that never asks a question leaves no empty row behind.
  * Staff must name the conversation they are answering. Publishing the row on
  * the bus is what turns it into a live update for whoever is watching.
+ *
+ * The learner's first line is answered by the assistant, so a thread never opens
+ * on silence. Staff replies are never greeted.
  */
+
+/** The assistant that greets a learner on their first line (design_spec.md §3.3). */
+const ASSISTANT_NAME = 'LearnStream Assistant'
+const assistantGreeting = (name: string) =>
+  `Hi ${name}, thank you for reaching out to us. How can I assist you today?`
+
 export default defineEventHandler(async (event: H3Event) => {
   const user = await requireUser(event)
   const { body, conversationId: requestedId } = parseOrThrow(chatMessageSchema, await readBody(event))
@@ -46,6 +55,11 @@ export default defineEventHandler(async (event: H3Event) => {
     studentId = conversation.userId
   }
 
+  // A thread is only born with a learner's first message, so no prior line means
+  // this one is the opening — and staff replies are never counted.
+  const isFirstLine =
+    !staff && (await prisma.chatMessage.count({ where: { conversationId: targetId } })) === 0
+
   const now = new Date()
 
   // The message and the thread's ordering/read markers move together, so the
@@ -72,6 +86,27 @@ export default defineEventHandler(async (event: H3Event) => {
 
   const created = toChatMessageDto(message)
   publishChatEvent({ type: 'message', conversationId: targetId, studentId, message: created })
+
+  if (isFirstLine) {
+    const greeting = await prisma.chatMessage.create({
+      data: {
+        conversationId: targetId,
+        // No account wrote this line; the flag is what marks it as the assistant's.
+        authorId: null,
+        authorName: ASSISTANT_NAME,
+        fromStaff: false,
+        fromBot: true,
+        body: assistantGreeting(user.name)
+      }
+    })
+
+    publishChatEvent({
+      type: 'message',
+      conversationId: targetId,
+      studentId,
+      message: toChatMessageDto(greeting)
+    })
+  }
 
   return { message: created }
 })
